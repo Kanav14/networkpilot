@@ -1,0 +1,38 @@
+groups:
+  - name: networkpilot
+    rules:
+      - alert: NetworkPilotDown
+        expr: up{job="networkpilot"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "The backend is not answering scrapes" }
+      - alert: HighErrorRate
+        expr: sum(rate(networkpilot_http_requests_total{status=~"5.."}[5m])) / sum(rate(networkpilot_http_requests_total[5m])) > 0.05
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "More than 5% of requests fail with a server error" }
+      - alert: SlowLocalAI
+        expr: histogram_quantile(0.95, sum by (le) (rate(networkpilot_ai_request_duration_seconds_bucket[30m]))) > 60
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "The local model takes over 60 seconds at p95" }
+      - alert: ModelServerDown
+        expr: networkpilot_ollama_up == 0
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Ollama is not answering" }
+      - alert: MemoryPressure
+        expr: networkpilot_swap_used_percent > 50
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "Swap is over 50%, which slows the model sharply" }
+      - alert: DiskLow
+        expr: networkpilot_disk_free_bytes < 5e9
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "Less than 5 GB of free disk" }
+      - alert: BackupStale
+        expr: networkpilot_last_backup_age_seconds > 8 * 24 * 3600
+        for: 1h
+        labels: { severity: warning }
+        annotations: { summary: "The newest backup is over 8 days old" }

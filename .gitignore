@@ -1,0 +1,14 @@
+data/
+data-demo/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+__pycache__/
+node_modules/
+.venv/
+.next/
+*.zip
+.DS_Store
+data-demo-large/
