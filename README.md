@@ -47,6 +47,10 @@ See [docs/architecture.md](docs/architecture.md) and [docs/threat-model.md](docs
 | Reproducible Python dependencies | `backend/requirements.in` compiled with pip-tools |
 | Security: host and origin checks, upload validation, backups with checksums, typed confirmation for destructive actions | `backend/app/main.py`, `backup.py` |
 
+
+## Hiring signals
+Optional and off by default. It reads public job-board APIs (Greenhouse, Lever, Ashby and SmartRecruiters publish documented ones) for company names you already know, with no login and no personal data. Workday, Workable and Recruitee support is experimental because those endpoints are not documented for outside use. Keep it slow, and respect each site's terms.
+
 ## Run it on your real data
 Everything stays in `data/` (gitignored). Install Ollama, `ollama pull qwen3:4b`, then `./run.sh` and open the Import page. Never commit exports or screenshots of real contacts.
 
