@@ -162,6 +162,12 @@ class NewContact(BaseModel):
         return v
 
 
+def _valid_email(value: str) -> bool:
+    """Simple linear-time check: one @, no spaces, and a dot inside the domain."""
+    local, at, domain = value.partition("@")
+    return bool(local and at and domain and "@" not in domain and not any(ch.isspace() for ch in value) and "." in domain[1:-1])
+
+
 @router.post("")
 def create_contact(body: NewContact, db: Session = Depends(get_db)):
     slug = slug_of(body.linkedin_url)
@@ -169,7 +175,7 @@ def create_contact(body: NewContact, db: Session = Depends(get_db)):
     if slug and db.scalar(select(Contact.id).where(Contact.dedupe_key == key)):
         raise HTTPException(409, "This LinkedIn profile is already in your contacts")
     email = (body.email or "").strip()
-    if email and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+    if email and not _valid_email(email):
         raise HTTPException(422, "That email address does not look valid")
     c = Contact(dedupe_key=key, full_name=body.full_name, linkedin_url=(body.linkedin_url or "").strip() or None,
                 email=email or None, company=(body.company or "").strip() or None,

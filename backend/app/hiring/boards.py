@@ -55,7 +55,7 @@ def parse_careers_url(url: str) -> tuple[str, str] | None:
     if u.scheme not in ("http", "https"):
         return None
     host, parts = (u.hostname or "").lower(), [p for p in u.path.split("/") if p]
-    if host.endswith("greenhouse.io"):
+    if host == "greenhouse.io" or host.endswith(".greenhouse.io"):
         if parts and parts[0] == "embed":
             vals = parse_qs(u.query).get("for")
             return ("greenhouse", vals[0]) if vals else None
