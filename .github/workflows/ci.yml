@@ -46,6 +46,9 @@ jobs:
       - name: Scan for fixable critical vulnerabilities
         uses: aquasecurity/trivy-action@v0.36.0
         with: { image-ref: "np-backend:ci", severity: CRITICAL, ignore-unfixed: true, exit-code: "1" }
+      - name: Scan the frontend image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with: { image-ref: "np-frontend:ci", severity: CRITICAL, ignore-unfixed: true, exit-code: "1" }
       - name: Smoke test the backend image in demo mode
         run: |
           docker run -d --name np -p 8000:8000 -e NETWORKPILOT_DEMO=1 -e NETWORKPILOT_AI_PROVIDER=mock np-backend:ci

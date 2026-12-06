@@ -74,19 +74,6 @@ def get_career(db: Session) -> dict:
     }
 
 
-def career_context(db: Session) -> str:
-    c = get_career(db)
-    parts = [f"Headline: {c['headline']}", f"Experience: {c['experience']}", f"Market: {c['market']}",
-             "Focus areas: " + "; ".join(c["focus_areas"]), "Target roles: " + "; ".join(c["target_roles"]),
-             "Key skills: " + ", ".join(c["key_skills"][:25])]
-    if c["summary"]:
-        parts.append("Summary: " + c["summary"][:600])
-    resume = get_setting(db, "resume.text")
-    if resume:
-        parts.append("Resume excerpt: " + resume[:1200])
-    return "\n".join(parts)
-
-
 def career_brief(db: Session) -> str:
     """Job targets only. No resume or summary, so a model cannot mistake the user's history for a contact's."""
     c = get_career(db)

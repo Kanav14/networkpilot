@@ -65,13 +65,24 @@ def overview(days: int = Query(7, ge=1, le=90), db: Session = Depends(get_db)):
     def rate(r: int, s: int):
         return round(100 * r / s, 1) if s else None
 
+    def cohort(a, b) -> tuple[int, int]:
+        """People messaged in [a, b) and how many of them replied. Never above 100 percent."""
+        ids = set(db.scalars(select(Activity.contact_id).where(Activity.type.in_(SENT), Activity.occurred_at >= a, Activity.occurred_at < b)))
+        if not ids:
+            return 0, 0
+        replied = set(db.scalars(select(Activity.contact_id).where(
+            Activity.type == "Reply received", Activity.contact_id.in_(ids), Activity.occurred_at >= a)))
+        return len(ids), len(replied)
+
     sent, sent_p = acts(SENT, cur, now_), acts(SENT, prev, cur)
     rep, rep_p = acts(("Reply received",), cur, now_), acts(("Reply received",), prev, cur)
+    sc, rc = cohort(cur, now_)
+    sc_p, rc_p = cohort(prev, cur)
     active = db.scalar(select(func.count()).select_from(Contact).where(Contact.status.in_(ACTIVE))) or 0
     metrics = [
         {"key": "sent", "label": "Messages sent", "value": sent, "prev": sent_p, "unit": ""},
         {"key": "replies", "label": "Replies", "value": rep, "prev": rep_p, "unit": ""},
-        {"key": "rate", "label": "Reply rate", "value": rate(rep, sent), "prev": rate(rep_p, sent_p), "unit": "%"},
+        {"key": "rate", "label": "Reply rate", "value": rate(rc, sc), "prev": rate(rc_p, sc_p), "unit": "%"},
         {"key": "new", "label": "New connections", "value": connected(cur, now_), "prev": connected(prev, cur), "unit": ""},
         {"key": "due", "label": "Follow-ups due", "value": due_count(db), "prev": None, "unit": ""},
         {"key": "active", "label": "Active conversations", "value": active, "prev": None, "unit": ""},

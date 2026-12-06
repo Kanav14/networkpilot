@@ -10,5 +10,5 @@ Please open a private security advisory on GitHub rather than a public issue. In
 - Uploads are validated: size limits, no path traversal, zip-bomb checks, and archives are streamed, never extracted to disk.
 - Metrics and logs use route templates and counts only, never names or message text.
 - Backups carry a SHA-256 checksum and are verified before any restore. Restores and deletions need typed confirmation.
-- No telemetry. The only optional outbound calls are to public job boards (company names only), and they are off by default.
+- No telemetry in the app, and the run scripts turn off Next.js's built-in telemetry. The only optional outbound calls are to public job boards (company names only), and they are off by default.
 - The app has no authentication, so do not expose it to a network without a reverse proxy that adds it.

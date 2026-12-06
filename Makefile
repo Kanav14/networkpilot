@@ -2,7 +2,7 @@
 demo-backend: ## demo workspace, mock AI, no Docker (terminal 1)
 	cd backend && NETWORKPILOT_DEMO=1 NETWORKPILOT_AI_PROVIDER=mock NETWORKPILOT_OLLAMA_MODEL=mock:demo NETWORKPILOT_DATA_DIR=../data-demo .venv/bin/python -m uvicorn app.main:app --port 8000 --no-access-log
 demo-frontend: ## UI (terminal 2)
-	cd frontend && npm run dev -- -H localhost
+	cd frontend && NEXT_TELEMETRY_DISABLED=1 npm run dev -- -H localhost
 test: ## all checks CI runs
 	cd backend && .venv/bin/python -m pytest -q && .venv/bin/ruff check .
 	cd frontend && npm run lint && npm run typecheck && npm run build
